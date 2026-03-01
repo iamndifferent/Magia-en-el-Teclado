@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADIVINO — ¿Quién es?</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #050508;
+  --surface: #0e0e16;
+  --surface2: #161622;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6366f1;
+  --accent2: #818cf8;
+  --accent3: #c7d2fe;
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --text: #f1f1f8;
+  --muted: #6b7280;
+  --muted2: #9ca3af;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow-x: hidden;
+}
+
+/* Background grid + glow */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: -30vh; left: 50%;
+  transform: translateX(-50%);
+  width: 80vw; height: 60vh;
+  background: radial-gradient(ellipse, rgba(99,102,241,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── HEADER ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  box-shadow: 0 0 20px rgba(99,102,241,0.4);
+}
+
+.logo-text {
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  color: var(--text);
+}
+
+.badge {
+  font-family: "Space Mono", monospace;
+  font-size: 0.65rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.25);
+  color: var(--accent2);
+  letter-spacing: 0.08em;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  animation: cardIn 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform: translateY(16px) scale(0.98); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* ── INTRO SCREEN ── */
+.intro-inner {
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+
+.crystal-container {
+  position: relative;
+  width: 80px; height: 80px;
+  margin: 0 auto 2rem;
+}
+
+.crystal-bg {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(165,148,248,0.6), rgba(99,102,241,0.8), rgba(5,5,8,1));
+  box-shadow: 0 0 40px rgba(99,102,241,0.5), 0 0 80px rgba(99,102,241,0.2);
+  animation: crystalPulse 3s ease-in-out infinite;
+}
+
+@keyframes crystalPulse {
+  0%,100% { box-shadow: 0 0 40px rgba(99,102,241,0.5), 0 0 80px rgba(99,102,241,0.2); }
+  50% { box-shadow: 0 0 60px rgba(99,102,241,0.7), 0 0 100px rgba(99,102,241,0.35); }
+}
+
+.crystal-emoji {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 2rem;
+  animation: floatCrystal 3s ease-in-out infinite;
+}
+
+@keyframes floatCrystal {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.intro-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.6rem;
+  background: linear-gradient(135deg, #e0e7ff, var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.intro-sub {
+  color: var(--muted2);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  font-weight: 400;
+}
+
+.btn-start {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 8px 30px rgba(99,102,241,0.35);
+}
+
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(99,102,241,0.5);
+}
+
+/* ── QUESTION SCREEN ── */
+.q-header {
+  padding: 1.5rem 1.75rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.q-step {
+  font-family: "Space Mono", monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.q-candidates {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted2);
+}
+
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity:1; } 50% { opacity:0.3; }
+}
+
+/* Progress track */
+.progress-track {
+  height: 2px;
+  background: rgba(255,255,255,0.05);
+  margin: 0 1.75rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #a78bfa);
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 8px rgba(99,102,241,0.6);
+}
+
+/* Question text */
+.q-body {
+  padding: 1.8rem 1.75rem 0;
+}
+
+.q-thinking {
+  font-size: 0.75rem;
+  color: var(--accent2);
+  margin-bottom: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.q-thinking::before { content: "› "; }
+
+.q-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  animation: slideQ 0.3s ease;
+}
+
+@keyframes slideQ {
+  from { opacity:0; transform: translateX(8px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+/* Answer buttons */
+.q-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 1.5rem 1.75rem;
+}
+
+.btn-ans {
+  padding: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-ans:hover { transform: translateY(-2px); }
+
+.btn-ans.yes:hover {
+  background: rgba(52,211,153,0.1);
+  border-color: rgba(52,211,153,0.4);
+  color: var(--green);
+  box-shadow: 0 8px 20px rgba(52,211,153,0.15);
+}
+
+.btn-ans.no:hover {
+  background: rgba(248,113,113,0.1);
+  border-color: rgba(248,113,113,0.4);
+  color: var(--red);
+  box-shadow: 0 8px 20px rgba(248,113,113,0.15);
+}
+
+.btn-dkw {
+  display: block;
+  width: 100%;
+  padding: 0.7rem;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.15s;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.btn-dkw:hover { color: var(--muted2); }
+
+/* History */
+.q-history {
+  padding: 0 1.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.h-pill {
+  font-size: 0.62rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── GUESS SCREEN ── */
+.guess-inner {
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.guess-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 20px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent2);
+  letter-spacing: 0.06em;
+  margin-bottom: 1.5rem;
+}
+
+.guess-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  margin: 0 auto 1.2rem;
+  box-shadow: 0 0 40px rgba(99,102,241,0.4);
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity:0; }
+  to   { transform: scale(1); opacity:1; }
+}
+
+.guess-name {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+}
+
+.guess-desc {
+  font-size: 0.85rem;
+  color: var(--muted2);
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.verdict-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.btn-correct {
+  padding: 0.9rem;
+  background: rgba(52,211,153,0.08);
+  border: 1px solid rgba(52,211,153,0.3);
+  border-radius: 12px;
+  color: var(--green);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-correct:hover {
+  background: rgba(52,211,153,0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(52,211,153,0.2);
+}
+
+.btn-wrong {
+  padding: 0.9rem;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: 12px;
+  color: var(--red);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-wrong:hover {
+  background: rgba(248,113,113,0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(248,113,113,0.2);
+}
+
+/* ── END SCREEN ── */
+.end-inner {
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.end-icon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 1rem;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.end-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.6rem;
+}
+
+.end-title.win  { color: var(--green); }
+.end-title.lose { color: var(--accent2); }
+
+.end-text {
+  color: var(--muted2);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.end-text strong { color: var(--text); }
+
+.btn-restart {
+  width: 100%;
+  padding: 1rem;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-restart:hover {
+  background: rgba(99,102,241,0.1);
+  border-color: rgba(99,102,241,0.4);
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  .intro-inner, .guess-inner, .end-inner { padding: 2rem 1.5rem; }
+  .q-answers { padding: 1.2rem 1.25rem; }
+  .q-body { padding: 1.5rem 1.25rem 0; }
+  .q-header { padding: 1.2rem 1.25rem 0; }
+}
+
+  .stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: rgba(165,148,248,0.6);
+    animation: twinkle var(--d, 3s) var(--delay, 0s) infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity:0.1; transform:scale(1); }
+    50% { opacity:0.7; transform:scale(1.5); }
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div class="logo">
+      <div class="logo-icon">🔮</div>
+      <span class="logo-text">ADIVINO</span>
+    </div>
+    <span class="badge" id="char-count">153 personajes</span>
+  </div>
+
+  <div class="card" id="card">
+    <!-- Content injected by JS -->
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const characters = [
+  { name: "Lionel Messi", desc: "Astro del fútbol argentino", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 37 },
+  { name: "Cristiano Ronaldo", desc: "Delantero portugués, CR7", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 39 },
+  { name: "Michael Jackson", desc: "El Rey del Pop", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 50 },
+  { name: "Madonna", desc: "La Reina del Pop", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 65 },
+  { name: "Albert Einstein", desc: "Físico genio de la relatividad", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 76 },
+  { name: "Marilyn Monroe", desc: "Icono del cine de Hollywood", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 36 },
+  { name: "Napoleon Bonaparte", desc: "Emperador de los franceses", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 51 },
+  { name: "Cleopatra", desc: "Reina del antiguo Egipto", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39 },
+  { name: "Elon Musk", desc: "Magnate tecnológico de Tesla y SpaceX", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 52, tech: true },
+  { name: "Taylor Swift", desc: "Cantautora pop americana", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: true, age: 34 },
+  { name: "Shakira", desc: "Cantante pop colombiana", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 47 },
+  { name: "Penélope Cruz", desc: "Actriz española ganadora del Oscar", real: true, male: false, sport: false, football: false, alive: true, spanish: true, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 49 },
+  { name: "Frida Kahlo", desc: "Pintora mexicana icónica", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 47, artist: true },
+  { name: "Leonardo da Vinci", desc: "Artista y genio del Renacimiento", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 67, artist: true },
+  { name: "Barack Obama", desc: "44º presidente de los Estados Unidos", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 62 },
+  { name: "Marie Curie", desc: "Científica pionera, doble Premio Nobel", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 66 },
+  { name: "Pablo Picasso", desc: "Pintor malagueño, fundador del cubismo", real: true, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 91, artist: true },
+  { name: "Freddie Mercury", desc: "Vocalista de Queen", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 45 },
+  { name: "Walt Disney", desc: "Creador del universo Disney", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 65 },
+  { name: "Stephen Hawking", desc: "Físico teórico y cosmólogo inglés", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 76 },
+  { name: "Beyoncé", desc: "Icono del R&B y pop mundial", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 42 },
+  { name: "Kylian Mbappé", desc: "Delantero estrella del fútbol francés", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: true, age: 25 },
+  { name: "Amancio Ortega", desc: "Fundador de Inditex / Zara, empresario español", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 88 },
+  { name: "Rafa Nadal", desc: "Tenista español, Rey de Roland Garros", real: true, male: true, sport: true, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 37 },
+  { name: "Pedro Almodóvar", desc: "Director de cine español de fama mundial", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 74, artist: true },
+
+  // --- DEPORTISTAS ---
+  { name: "Usain Bolt", desc: "El hombre más rápido del mundo, sprinter jamaicano", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 37 },
+  { name: "Serena Williams", desc: "Leyenda del tenis femenino", real: true, male: false, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 42 },
+  { name: "Michael Jordan", desc: "La leyenda absoluta del baloncesto", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 61, basketball: true },
+  { name: "Muhammad Ali", desc: "El boxeador más grande de todos los tiempos", real: true, male: true, sport: true, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 74 },
+  { name: "Roger Federer", desc: "Maestro del tenis suizo, 20 Grand Slams", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 42 },
+  { name: "Neymar Jr", desc: "Estrella brasileña del fútbol", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 32 },
+  { name: "Simone Biles", desc: "Gimnasta más condecorada de la historia", real: true, male: false, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: true, age: 27 },
+  { name: "Pele", desc: "O Rei, leyenda del fútbol brasileño", real: true, male: true, sport: true, football: true, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 82 },
+  { name: "Ayrton Senna", desc: "Piloto de Fórmula 1 brasileño, mito eterno", real: true, male: true, sport: true, football: false, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 34 },
+  { name: "Fernando Alonso", desc: "Piloto español doble campeón de F1", real: true, male: true, sport: true, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 42 },
+  { name: "LeBron James", desc: "Superstar del baloncesto de la NBA", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39, basketball: true },
+
+  // --- MÚSICOS ---
+  { name: "Elvis Presley", desc: "El Rey del Rock and Roll", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 42 },
+  { name: "David Bowie", desc: "Camaleón del rock, Ziggy Stardust", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 69 },
+  { name: "The Beatles", desc: "La banda más influyente de la historia", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 0 },
+  { name: "Adele", desc: "Cantante británica de soul y pop", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 35 },
+  { name: "Bad Bunny", desc: "Rey del reggaeton y trap latino", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: true, age: 30 },
+  { name: "Rosalía", desc: "Artista española de flamenco pop", real: true, male: false, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: true, age: 31 },
+  { name: "Enrique Iglesias", desc: "El rey del pop latino español", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 49 },
+  { name: "Rihanna", desc: "Cantante de Barbados, empresaria de moda", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 36 },
+  { name: "Eminem", desc: "Rapero blanco más exitoso de la historia", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 51 },
+  { name: "Amy Winehouse", desc: "Cantante de soul británica, icono trágico", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: true, age: 27 },
+  { name: "Bob Marley", desc: "Leyenda del reggae jamaicano", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 36 },
+
+  // --- ACTORES / CINE ---
+  { name: "Meryl Streep", desc: "La actriz más aclamada de Hollywood", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 74 },
+  { name: "Tom Hanks", desc: "Actor americano querido universalmente", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 67 },
+  { name: "Brad Pitt", desc: "Actor y productor, sex symbol de Hollywood", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 60 },
+  { name: "Angelina Jolie", desc: "Actriz y activista humanitaria", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 49 },
+  { name: "Johnny Depp", desc: "Actor excéntrico, Captain Jack Sparrow", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 60 },
+  { name: "Scarlett Johansson", desc: "Actriz de Marvel, Black Widow", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39 },
+  { name: "Leonardo DiCaprio", desc: "Actor y activista medioambiental", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 49 },
+  { name: "Antonio Banderas", desc: "Actor malagueño de fama mundial", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 63 },
+
+  // --- POLÍTICOS / HISTORIA ---
+  { name: "Adolf Hitler", desc: "Dictador nazi, responsable del Holocausto", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 56 },
+  { name: "Winston Churchill", desc: "Primer ministro británico en la WWII", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 90 },
+  { name: "Nelson Mandela", desc: "Líder anti-apartheid y presidente de Sudáfrica", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 95 },
+  { name: "Mahatma Gandhi", desc: "Líder espiritual y político de la India", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 78 },
+  { name: "Karl Marx", desc: "Filósofo y economista, padre del comunismo", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 64 },
+  { name: "Julius Caesar", desc: "General y dictador de la Roma antigua", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 55 },
+  { name: "Martin Luther King", desc: "Líder del movimiento de derechos civiles", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: true, age: 39 },
+
+  // --- CIENCIA / TECNOLOGÍA ---
+  { name: "Isaac Newton", desc: "Físico que descubrió la gravedad", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 84 },
+  { name: "Charles Darwin", desc: "Naturalista autor de la teoría de la evolución", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 73 },
+  { name: "Steve Jobs", desc: "Cofundador de Apple, visionario tecnológico", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 56, tech: true },
+  { name: "Bill Gates", desc: "Cofundador de Microsoft y filántropo", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 68, tech: true },
+  { name: "Mark Zuckerberg", desc: "Fundador de Facebook y Meta", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39, tech: true },
+
+  // --- ARTE / LITERATURA / CULTURA ---
+  { name: "Vincent van Gogh", desc: "Pintor postimpresionista holandés", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 37, artist: true },
+  { name: "Michelangelo", desc: "Genio del Renacimiento, autor de la Sixtina", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 88, artist: true },
+  { name: "Salvador Dalí", desc: "Pintor surrealista catalán", real: true, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 84, artist: true },
+  { name: "William Shakespeare", desc: "El dramaturgo más grande en lengua inglesa", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 52 },
+  { name: "Cervantes", desc: "Autor del Quijote, padre de la literatura española", real: true, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 68 },
+
+  // --- MODA / EMPRESAS ---
+  { name: "Coco Chanel", desc: "Diseñadora de moda francesa, fundadora de Chanel", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 87 },
+
+  // --- PERSONAJES FICTICIOS ---
+  { name: "Sherlock Holmes", desc: "El detective más famoso de la ficción", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: false, age: 0 },
+  { name: "Don Quijote", desc: "El caballero andante de La Mancha", real: false, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: false, age: 0 },
+  { name: "Harry Potter", desc: "El niño mago de Hogwarts", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: true, age: 0 },
+  { name: "Superman", desc: "El superhéroe kryptoniano de DC Comics", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: false, age: 0 },
+  { name: "James Bond", desc: "El agente 007 del espionaje británico", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: false, age: 0 },
+  { name: "Darth Vader", desc: "El señor oscuro de Star Wars", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: false, age: 0 },
+  // --- MÁS FICTICIOS ---
+  { name: "Hermione Granger", desc: "La maga más brillante de Hogwarts", real: false, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: true, age: 0 },
+  { name: "Spiderman", desc: "El superhéroe araña de Marvel", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: true, age: 0 },
+  { name: "Batman", desc: "El caballero oscuro de Gotham City", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: false, age: 0 },
+  { name: "Frodo Bolsón", desc: "El hobbit portador del Anillo Único", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: true, age: 0 },
+  { name: "Walter White", desc: "El químico que se convierte en narcotraficante, Breaking Bad", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: false, young: false, age: 0 },
+  { name: "Jon Snow", desc: "El guardián del Muro en Juego de Tronos", real: false, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: true, age: 0 },
+  { name: "Daenerys Targaryen", desc: "La madre de dragones de Juego de Tronos", real: false, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: true, famous_globally: true, european: true, young: true, age: 0 },
+  // --- MÁS MÚSICOS ---
+  { name: "Bruce Springsteen", desc: "El Boss del rock americano", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 74 },
+  { name: "Lady Gaga", desc: "Artista pop excéntrica y actriz", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 38 },
+  { name: "Prince", desc: "Genio musical de Minneapolis", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 57 },
+  { name: "Whitney Houston", desc: "Una de las voces más poderosas del pop", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: true, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 48 },
+  { name: "Jimi Hendrix", desc: "El guitarrista más influyente de la historia", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: true, age: 27 },
+  { name: "Kurt Cobain", desc: "Vocalista de Nirvana, icono del grunge", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: true, age: 27 },
+  { name: "Dua Lipa", desc: "Cantante pop albanesa-británica", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: true, age: 29 },
+  { name: "J Balvin", desc: "El rey del reggaeton colombiano", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 39 },
+  { name: "Julio Iglesias", desc: "El cantante español más internacional de la historia", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 80 },
+  { name: "Elvis Presley", desc: "El Rey del Rock and Roll", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 42 },
+  { name: "Adele", desc: "Cantante británica de soul y pop", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 35 },
+  { name: "Bad Bunny", desc: "Rey del reggaeton y trap latino", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: true, age: 30 },
+  { name: "Rihanna", desc: "Cantante de Barbados, empresaria de moda", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 36 },
+  { name: "Eminem", desc: "Rapero blanco más exitoso de la historia", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 51 },
+  { name: "Amy Winehouse", desc: "Cantante de soul británica, icono trágico", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: true, age: 27 },
+  // --- MÁS ACTORES ---
+  { name: "Marlon Brando", desc: "El Padrino, leyenda del método actoral", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 80 },
+  { name: "Audrey Hepburn", desc: "Icono de elegancia y actriz de Hollywood", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 63 },
+  { name: "Robert De Niro", desc: "Actor de método, leyenda de Hollywood", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 80 },
+  { name: "Leonardo DiCaprio", desc: "Actor y activista medioambiental", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 49 },
+  { name: "Scarlett Johansson", desc: "Actriz de Marvel, Black Widow", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39 },
+  { name: "Will Smith", desc: "Actor y rapero, Príncipe de Bel-Air", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: false, musician: true, fictional: false, famous_globally: true, european: false, young: false, age: 55 },
+  { name: "Antonio Banderas", desc: "Actor malagueño de fama mundial", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: true, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 63 },
+  // --- MÁS DEPORTISTAS ---
+  { name: "Usain Bolt", desc: "El hombre más rápido del mundo, sprinter jamaicano", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 37 },
+  { name: "Serena Williams", desc: "Leyenda del tenis femenino", real: true, male: false, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 42 },
+  { name: "Michael Jordan", desc: "La leyenda absoluta del baloncesto", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 61, basketball: true },
+  { name: "Muhammad Ali", desc: "El boxeador más grande de todos los tiempos", real: true, male: true, sport: true, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 74 },
+  { name: "Roger Federer", desc: "Maestro del tenis suizo, 20 Grand Slams", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 42 },
+  { name: "Neymar Jr", desc: "Estrella brasileña del fútbol", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 32 },
+  { name: "Simone Biles", desc: "Gimnasta más condecorada de la historia", real: true, male: false, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: true, age: 27 },
+  { name: "Pele", desc: "O Rei, leyenda del fútbol brasileño", real: true, male: true, sport: true, football: true, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 82 },
+  { name: "Ayrton Senna", desc: "Piloto de Fórmula 1 brasileño, mito eterno", real: true, male: true, sport: true, football: false, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 34 },
+  { name: "Fernando Alonso", desc: "Piloto español doble campeón de F1", real: true, male: true, sport: true, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 42 },
+  { name: "LeBron James", desc: "Superstar del baloncesto de la NBA", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39, basketball: true },
+  { name: "Tiger Woods", desc: "El golfista más dominante de la era moderna", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 48 },
+  { name: "Valentino Rossi", desc: "El Doctor, leyenda del motociclismo", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 45 },
+  { name: "Zinedine Zidane", desc: "El mejor centrocampista de su generación", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 52 },
+  { name: "Ronaldinho", desc: "El mago brasileño del fútbol", real: true, male: true, sport: true, football: true, alive: true, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 44 },
+  { name: "Novak Djokovic", desc: "Tenista serbio con más Grand Slams de la historia", real: true, male: true, sport: true, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 36 },
+  { name: "Pep Guardiola", desc: "Entrenador de fútbol más exitoso de su era", real: true, male: true, sport: true, football: true, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 53 },
+  { name: "Iker Casillas", desc: "Portero de la selección española campeona del mundo", real: true, male: true, sport: true, football: true, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 42 },
+  { name: "Xavi Hernández", desc: "Centrocampista del Barça y la selección española", real: true, male: true, sport: true, football: true, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 44 },
+  { name: "Andrés Iniesta", desc: "El gol de la final del Mundial 2010", real: true, male: true, sport: true, football: true, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 39 },
+  // --- CIENCIA ---
+  { name: "Galileo Galilei", desc: "Padre de la astronomía moderna", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 77 },
+  { name: "Nikola Tesla", desc: "Inventor y físico, pionero de la electricidad", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 86 },
+  { name: "Thomas Edison", desc: "Inventor de la bombilla y el fonógrafo", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 84 },
+  { name: "Neil Armstrong", desc: "El primer ser humano en pisar la Luna", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 82 },
+  { name: "Steve Jobs", desc: "Cofundador de Apple, visionario tecnológico", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 56, tech: true },
+  { name: "Bill Gates", desc: "Cofundador de Microsoft y filántropo", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 68, tech: true },
+  { name: "Mark Zuckerberg", desc: "Fundador de Facebook y Meta", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 39, tech: true },
+  { name: "Jeff Bezos", desc: "Fundador de Amazon", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 60, tech: true },
+  // --- POLÍTICA ---
+  { name: "Volodímir Zelenski", desc: "Presidente de Ucrania durante la guerra", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: true, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 46 },
+  { name: "Angela Merkel", desc: "Canciller alemana durante 16 años", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 69 },
+  { name: "Fidel Castro", desc: "Líder de la revolución cubana", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: true, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 90 },
+  { name: "Abraham Lincoln", desc: "Presidente que abolió la esclavitud en EE.UU.", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 56 },
+  // --- ARTE / LITERATURA ---
+  { name: "Vincent van Gogh", desc: "Pintor postimpresionista holandés", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 37, artist: true },
+  { name: "Michelangelo", desc: "Genio del Renacimiento, autor de la Sixtina", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 88, artist: true },
+  { name: "Salvador Dalí", desc: "Pintor surrealista catalán", real: true, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 84, artist: true },
+  { name: "Goya", desc: "Pintor aragonés del siglo XVIII y XIX", real: true, male: true, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 82, artist: true },
+  { name: "J.K. Rowling", desc: "Autora de la saga Harry Potter", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 58 },
+  { name: "Gabriel García Márquez", desc: "Premio Nobel colombiano, padre del realismo mágico", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 87 },
+  { name: "Pablo Neruda", desc: "Poeta chileno, Premio Nobel de Literatura", real: true, male: true, sport: false, football: false, alive: false, spanish: false, latin: true, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 69 },
+  // --- ESPAÑA ---
+  { name: "Alejandro Sanz", desc: "Cantautor madrileño de pop y soul", real: true, male: true, sport: false, football: false, alive: true, spanish: true, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: true, european: true, young: false, age: 55 },
+  { name: "Lola Flores", desc: "La Faraona del flamenco español", real: true, male: false, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: false, musician: true, fictional: false, famous_globally: false, european: true, young: false, age: 72 },
+  { name: "Isabel la Católica", desc: "Reina de Castilla que financió a Colón", real: true, male: false, sport: false, football: false, alive: false, spanish: true, latin: false, actor: false, politician: true, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 53 },
+  // --- EMPRESARIOS ---
+  { name: "Oprah Winfrey", desc: "Presentadora y empresaria mediática americana", real: true, male: false, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 70 },
+  { name: "Warren Buffett", desc: "El Oráculo de Omaha, inversor legendario", real: true, male: true, sport: false, football: false, alive: true, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: false, young: false, age: 93 },
+  { name: "Coco Chanel", desc: "Diseñadora de moda francesa, fundadora de Chanel", real: true, male: false, sport: false, football: false, alive: false, spanish: false, latin: false, actor: false, politician: false, musician: false, fictional: false, famous_globally: true, european: true, young: false, age: 87 },
+];
+
+// ===================== QUESTIONS =====================
+const questions = [
+  { id: "real",           text: "¿Es una persona real (no ficticia)?",             attr: "real" },
+  { id: "alive",          text: "¿Está viva actualmente?",                         attr: "alive" },
+  { id: "male",           text: "¿Es hombre?",                                     attr: "male" },
+  { id: "famous_globally",text: "¿Es conocida mundialmente?",                      attr: "famous_globally" },
+  { id: "sport",          text: "¿Se dedica o dedicaba al deporte?",               attr: "sport" },
+  { id: "football",       text: "¿Está relacionada con el fútbol?",                attr: "football" },
+  { id: "musician",       text: "¿Es músico/a o cantante?",                        attr: "musician" },
+  { id: "actor",          text: "¿Es actor o actriz?",                             attr: "actor" },
+  { id: "politician",     text: "¿Es político/a o gobernante?",                    attr: "politician" },
+  { id: "artist",         text: "¿Es artista plástico/a (pintor, escultor...)?",   attr: "artist" },
+  { id: "spanish",        text: "¿Es de España?",                                  attr: "spanish" },
+  { id: "european",       text: "¿Es de Europa?",                                  attr: "european" },
+  { id: "latin",          text: "¿Es latinoamericano/a?",                          attr: "latin" },
+  { id: "young",          text: "¿Tiene menos de 35 años actualmente?",            attr: "young" },
+  { id: "tech",           text: "¿Está vinculada al mundo de la tecnología?",      attr: "tech" },
+  { id: "fictional",      text: "¿Es un personaje ficticio (novela, película, cómic...)?", attr: "fictional" },
+  { id: "basketball",     text: "¿Está relacionada con el baloncesto?",            attr: "basketball" },
+];
+
+// ===================== STATE =====================
+let state = {
+  screen: 'intro', // intro | question | guess | win | lose
+  answers: {},        // { attr: true/false/null }
+  candidates: [...characters],
+  questionQueue: [...questions],
+  askedIds: [],
+  currentQ: null,
+  currentGuess: null,
+  questionCount: 0,
+  maxQuestions: 20,
+  history: [],        // [ "Pregunta → sí/no" ]
+};
+
+// ===================== LOGIC =====================
+function filterCandidates() {
+  return characters.filter(c => {
+    for (const [attr, val] of Object.entries(state.answers)) {
+      if (val === null) continue; // no sé
+      const cVal = c[attr];
+      if (cVal === undefined) continue;
+      if (cVal !== val) return false;
+    }
+    return true;
+  });
+}
+
+function getBestQuestion() {
+  const candidates = filterCandidates();
+  // Pick question that best splits remaining candidates
+  let bestQ = null, bestScore = Infinity;
+  for (const q of state.questionQueue) {
+    if (state.askedIds.includes(q.id)) continue;
+    const yes = candidates.filter(c => c[q.attr] === true).length;
+    const no  = candidates.filter(c => c[q.attr] === false).length;
+    const total = yes + no;
+    if (total === 0) continue;
+    const score = Math.abs(yes - no);
+    if (score < bestScore) { bestScore = score; bestQ = q; }
+  }
+  return bestQ;
+}
+
+function getTopGuess() {
+  const candidates = filterCandidates();
+  return candidates.length > 0 ? candidates[0] : null;
+}
+
+function shouldGuess() {
+  const candidates = filterCandidates();
+  return candidates.length === 1 || state.questionCount >= state.maxQuestions || candidates.length === 0;
+}
+
+// ===================== RENDER =====================
+function render() {
+  const card = document.getElementById('card');
+  if (state.screen === 'intro')    card.innerHTML = renderIntro();
+  if (state.screen === 'question') card.innerHTML = renderQuestion();
+  if (state.screen === 'guess')    card.innerHTML = renderGuess();
+  if (state.screen === 'win')      card.innerHTML = renderEnd(true);
+  if (state.screen === 'lose')     card.innerHTML = renderEnd(false);
+}
+
+function renderIntro() {
+  return `
+    <div class="intro-inner">
+      <div class="crystal-container">
+        <div class="crystal-bg"></div>
+        <div class="crystal-emoji">🔮</div>
+      </div>
+      <h1 class="intro-title">Adivino tu personaje</h1>
+      <p class="intro-sub">Piensa en cualquier persona famosa —<br>real o ficticia, viva o fallecida.<br>Haré hasta 20 preguntas para descubrirla.</p>
+      <button class="btn-start" onclick="startGame()">Comenzar →</button>
+    </div>
+  `;
+}
+
+function thinkingPhrase(count) {
+  const phrases = [
+    "Analizando patrones...",
+    "Procesando respuestas...",
+    "Reduciendo candidatos...",
+    "Calculando probabilidades...",
+    "Casi descifrado...",
+    "Convergiendo...",
+    "Muy cerca ya...",
+    "Lo tengo casi seguro...",
+    "Confirmando...",
+  ];
+  return phrases[Math.min(count - 1, phrases.length - 1)];
+}
+
+function renderQuestion() {
+  const q = state.currentQ;
+  const candidates = filterCandidates();
+  const progress = Math.min((state.questionCount / state.maxQuestions) * 100, 95);
+  const historyHtml = state.history.slice(-6).map(h =>
+    `<span class="h-pill">${h}</span>`
+  ).join('');
+
+  return `
+    <div class="q-header">
+      <span class="q-step">PREGUNTA ${state.questionCount + 1} / ${state.maxQuestions}</span>
+      <span class="q-candidates"><span class="dot"></span>${candidates.length} posibles</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width:${progress}%"></div>
+    </div>
+    <div class="q-body">
+      <div class="q-thinking">${thinkingPhrase(state.questionCount + 1)}</div>
+      <div class="q-text">${q.text}</div>
+    </div>
+    <div class="q-answers">
+      <button class="btn-ans yes" onclick="answer(true)">✓ &nbsp;Sí</button>
+      <button class="btn-ans no" onclick="answer(false)">✗ &nbsp;No</button>
+    </div>
+    <button class="btn-dkw" onclick="answer(null)">No lo sé / A veces</button>
+    ${state.history.length > 0 ? '<div class="q-history">' + historyHtml + '</div>' : ''}
+  `;
+}
+
+function renderGuess() {
+  const g = state.currentGuess;
+  if (!g) return renderEnd(false);
+  const emojis = { musician: '🎵', actor: '🎬', sport: '⚽', politician: '🏛️', artist: '🎨', fictional: '✨', tech: '💻' };
+  let emoji = '🧠';
+  for (const [k,v] of Object.entries(emojis)) { if (g[k]) { emoji = v; break; } }
+  return `
+    <div class="guess-inner">
+      <div class="guess-tag">🔮 MI RESPUESTA</div>
+      <div class="guess-avatar">${emoji}</div>
+      <div class="guess-name">${g.name}</div>
+      <div class="guess-desc">${g.desc}</div>
+      <div class="verdict-row">
+        <button class="btn-correct" onclick="verdict(true)">✓ ¡Correcto!</button>
+        <button class="btn-wrong" onclick="verdict(false)">✗ No es esa</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderEnd(win) {
+  if (win) {
+    return `
+      <div class="end-inner">
+        <span class="end-icon">🏆</span>
+        <div class="end-title win">¡Lo sabía!</div>
+        <p class="end-text">
+          Era <strong>${state.currentGuess?.name}</strong>.<br>
+          Mi inteligencia nunca falla.
+        </p>
+        <button class="btn-restart" onclick="startGame()">Jugar de nuevo →</button>
+      </div>
+    `;
+  } else {
+    return `
+      <div class="end-inner">
+        <span class="end-icon">🤯</span>
+        <div class="end-title lose">¡Me ganaste!</div>
+        <p class="end-text">
+          Esta vez no lo conseguí.<br>
+          ¡Vuelve a intentarlo y verás que aprendo!
+        </p>
+        <button class="btn-restart" onclick="startGame()">Intentar de nuevo →</button>
+      </div>
+    `;
+  }
+}
+
+// ===================== ACTIONS =====================
+function startGame() {
+  state = {
+    screen: 'question',
+    answers: {},
+    candidates: [...characters],
+    questionQueue: [...questions],
+    askedIds: [],
+    currentQ: null,
+    currentGuess: null,
+    questionCount: 0,
+    maxQuestions: 20,
+    history: [],
+  };
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (shouldGuess()) {
+    makeGuess();
+    return;
+  }
+  const q = getBestQuestion();
+  if (!q) { makeGuess(); return; }
+  state.currentQ = q;
+  state.screen = 'question';
+  render();
+}
+
+function answer(val) {
+  const q = state.currentQ;
+  const label = val === true ? 'Sí' : val === false ? 'No' : '?';
+  state.history.push(`${q.text.replace('¿','').replace('?','')} → ${label}`);
+  state.answers[q.attr] = val;
+  state.askedIds.push(q.id);
+  state.questionCount++;
+  nextQuestion();
+}
+
+function makeGuess() {
+  const candidates = filterCandidates();
+  state.currentGuess = candidates.length > 0 ? candidates[0] : null;
+  state.screen = 'guess';
+  render();
+}
+
+function verdict(correct) {
+  if (correct) {
+    state.screen = 'win';
+  } else {
+    // Remove this character and try again if we have more
+    const remaining = filterCandidates().slice(1);
+    if (remaining.length > 0) {
+      // mark the wrong guess
+      state.currentGuess = remaining[0];
+      render(); // show next guess
+      return;
+    }
+    state.screen = 'lose';
+  }
+  render();
+}
+
+// ===================== STARS =====================
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --d: ${2 + Math.random() * 4}s;
+      --delay: ${Math.random() * 5}s;
+      width: ${Math.random() > 0.8 ? 3 : 2}px;
+      height: ${Math.random() > 0.8 ? 3 : 2}px;
+      opacity: ${0.1 + Math.random() * 0.4};
+    `;
+    container.appendChild(star);
+  }
+}
+
+// ===================== INIT =====================
+createStars();
+state.screen = 'intro';
+render();
+</script>
+</body>
+</html>
